@@ -141,5 +141,6 @@
     <div id="root"><div id="boot">夜航生灵 · 正在进入夜色</div></div>
     <noscript>夜航生灵需要启用 JavaScript 才能显示夜间地图与点亮流程。</noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <script>try{var m=sessionStorage.getItem("pv_s")||Math.random().toString(36).slice(2,10);sessionStorage.setItem("pv_s",m);(new Image()).src="https://renthuman.traesite.cn/api/pv.gif?site=night-atlas&p="+encodeURIComponent(location.pathname+(location.hash||""))+"&r="+encodeURIComponent(document.referrer)+"&s="+m+"&_="+Date.now()}catch(e){}</script>
   </body>
 </html>

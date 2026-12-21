@@ -2,6 +2,11 @@
 
 单城市夜归记录地图原型：不提供路线规划，每晚由系统发布一种发光或发声生物，用户靠近预设观测点后，用「位置 + 一句话」点亮公开的匿名记录。
 
+**在线体验**：https://night-atlas.traesite.cn
+**源码仓库**：[GitHub](https://github.com/changxuelee-gif/night-atlas) · [Gitee](https://gitee.com/yrCode/night-atlas)
+
+> 关键词：夜归地图、城市发光生物地图、夜间昆虫声音记录、杭州夜归好去处、城市夜行观察、匿名夜行记录。地图点位与物种为虚构演示数据，不构成生态观测结论。
+
 ## 快速开始
 
 ```bash
