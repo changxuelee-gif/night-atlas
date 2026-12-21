@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>夜航生灵｜今晚，点亮一种城市发光生物</title>
+    <meta
+      name="description"
+      content="不规划路线，只记录今夜的一种发光发声生物。靠近城市观测点，留下一句话，点亮匿名夜行地图。"
+    />
+    <meta
+      name="keywords"
+      content="夜归地图,城市发光生物地图,夜间昆虫声音记录,杭州夜归好去处,城市夜行观察,匿名夜行记录"
+    />
+    <link rel="canonical" href="https://night-atlas.traesite.cn/" />
+    <meta name="theme-color" content="#07111F" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index,follow" />
+    <meta name="google-site-verification" content="B6P4KegCTIBgAuLq9OoR0EinX4cK5G-ho_qlIepVGNo" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="夜航生灵" />
+    <meta property="og:title" content="夜航生灵｜今晚，点亮一种城市发光生物" />
+    <meta
+      property="og:description"
+      content="不规划路线，只记录今夜的一种发光发声生物。靠近城市观测点，留下一句话，点亮匿名夜行地图。"
+    />
+    <meta property="og:url" content="https://night-atlas.traesite.cn/" />
+    <meta property="og:image" content="https://night-atlas.traesite.cn/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="夜航生灵｜今晚，点亮一种城市发光生物" />
+    <meta
+      name="twitter:description"
+      content="不规划路线，只记录今夜的一种发光发声生物。靠近城市观测点，留下一句话，点亮匿名夜行地图。"
+    />
+    <meta name="twitter:image" content="https://night-atlas.traesite.cn/og-cover.png" />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #07111f;
+        color: #edf5f3;
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      #boot {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 0.1em;
+        color: #9cb3c4;
+        font-size: 14px;
+      }
+    </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://night-atlas.traesite.cn/#website",
+            "name": "夜航生灵",
+            "alternateName": "城市夜归发光发声生物地图",
+            "url": "https://night-atlas.traesite.cn/",
+            "inLanguage": "zh-CN",
+            "description": "每晚发布一种发光或发声生物，靠近示意观测点后，用位置校验与一句话点亮匿名夜行记录。"
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://night-atlas.traesite.cn/#app",
+            "name": "夜航生灵 · 城市夜行地图",
+            "applicationCategory": "WebApplication",
+            "operatingSystem": "Web",
+            "isAccessibleForFree": true,
+            "inLanguage": "zh-CN",
+            "url": "https://night-atlas.traesite.cn/",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" },
+            "featureList": "交互地图、每日物种、示意观测点、匿名夜行记录、本地持久化"
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://night-atlas.traesite.cn/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "夜航生灵提供导航路线吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不提供路线规划，只展示夜间观测点和公开匿名记录。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "每晚可以记录几种生物？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "每个本地日期发布一种当日物种，同一设备对该物种点亮一次。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "必须到达观测点才能点亮吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "原型默认距离不超过 300 米，评审时可使用模拟到达。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "我的精确位置会公开吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "不会，公开内容仅含匿名昵称、一句话、城市片区与时间。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "地图上的物种和观测点是真实的吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "当前为单城市可交互原型，内置示例数据，不构成生态分布结论。"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"><div id="boot">夜航生灵 · 正在进入夜色</div></div>
+    <noscript>夜航生灵需要启用 JavaScript 才能显示夜间地图与点亮流程。</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

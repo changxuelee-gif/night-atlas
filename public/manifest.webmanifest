@@ -1,0 +1,26 @@
+{
+  "name": "夜航生灵 · 城市夜行地图",
+  "short_name": "夜航生灵",
+  "description": "每晚一种发光发声生物，点亮城市夜行记录",
+  "lang": "zh-CN",
+  "theme_color": "#07111F",
+  "background_color": "#07111F",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
