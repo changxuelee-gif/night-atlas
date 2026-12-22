@@ -1,69 +1,111 @@
-# 不规划路线的夜归地图：Leaflet 降级、Haversine 校验与 localStorage 状态设计
+# 地图页面的三条边界：瓦片降级、定位精度与存储写入失败
 
-> 平台：SegmentFault
-> **分类**：前端开发 ｜ **标签**：React、Leaflet、TypeScript、Web Audio
-**摘要**：一个无后端的夜归记录原型，重点在处理「地图不可用」「定位不准」「状态要活过刷新」三类边界。
-**插图位置**：首图 `home-desktop.png`；分段说明后放 `detail-desktop.png`。
-> 可用配图（位于项目 promo/ 目录）：promo/home-desktop.png、promo/detail-desktop.png、promo/species.png、promo/home-mobile.png、promo/og-cover.png
+**分类**：前端开发 ｜ **标签**：React、Leaflet、TypeScript
+**摘要**：底图空白、定位误判、存储静默失败，三个不起眼但直接影响可用性的问题与处理方式。
+**插图**：文首 `home-desktop.png`；文末 `og-cover.png`。
+
+（以下为发布参数，粘贴正文时整段删除）可用配图：promo/home-desktop.png、promo/detail-desktop.png、promo/species.png、promo/home-mobile.png、promo/og-cover.png
 
 ---
 
-## 为什么做这个
+## 一、从三个线上问题说起
 
-夜里下班，地铁口出来那十分钟：回家太早，不回家又没地方去。我想做个小工具，不解决信息问题，只解决动力问题——每天一种发光或发声生物，地图上几个示意点位，走够近，写一句话。
+做地图类页面时，最先暴露的往往不是功能，而是边界：
 
-线上原型：https://night-atlas.traesite.cn （点位与物种为虚构演示数据，不构成生态观测结论）
+1. 弱网下底图整片空白，用户以为页面坏了；
+2. 定位精度不足，阈值判断把已到场的人挡在门外；
+3. 无痕模式下刷新后数据全丢，用户以为提交失败。
 
-## 规则先说完
+这三条都不是「交互打磨」，而是功能可用性问题。下面按问题给处理方式。
 
-1. 每天一种物种，按本地日期决定，不能补昨天；
-2. 地图只有示意点位，不提供路线规划；
-3. 300 米内才能提交「位置 + 2–60 字」，匿名公开。
+## 二、底图空白：分级降级
 
-## 技术点一：Leaflet 暗色瓦片失败降级
-
-瓦片来自公开栅格源，离线或限流时 tileerror 会持续触发。处理方式：错误计数超过阈值后给地图容器加 fallback 类，用 CSS 渐变 + SVG 网格画出示意底图，点位仍在同一坐标系渲染，交互不中断。
+先区分两种失败：单点失败与服务不可用。做法是计数加阈值，并允许恢复：
 
 ```js
-map.on('tileerror', () => {
-  if (++errors > 6) map.getContainer().classList.add('map--fallback');
-});
-```
+const state = { errors: 0, degraded: false };
 
-## 技术点二：Haversine 距离校验
+function onTileError(map) {
+  if (state.degraded || ++state.errors <= 6) return;
+  state.degraded = true;
+  map.getContainer().classList.add('is-offline');
+}
 
-定位成功后用球面距离算与点位的距离，超过 300 米直接返回实际距离和差值文案，草稿保留。
-
-```js
-const R = 6371000;
-const dist = (a, b) => {
-  const dLat = (b.lat - a.lat) * Math.PI / 180;
-  const dLng = (b.lng - a.lng) * Math.PI / 180;
-  const h = Math.sin(dLat / 2) ** 2
-    + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-};
-```
-
-## 技术点三：localStorage 单键 schema
-
-所有状态压在一个键 `night-atlas:v1` 里：records、litSpecies、soundEnabled、selectedCity、draft、demoDate。写入用 try/catch，配额或隐私模式失败时降级为内存态并提示用户。
-
-```json
-{
-  "records": [],
-  "litSpecies": { "2026-12-22": "firefly" },
-  "soundEnabled": false,
-  "selectedCity": "hangzhou",
-  "draft": { "siteId": "hz-1", "content": "..." },
-  "demoDate": null
+function onTileLoad(map) {
+  if (!state.degraded) return;
+  state.errors = 0;
+  state.degraded = false;
+  map.getContainer().classList.remove('is-offline');
 }
 ```
 
-## 音效与隐私
+降级后的底图用 CSS 渐变加网格绘制，关键是**不替换地图实例**：瓦片层只做透明处理，标记、弹层、事件仍挂在原容器上，缩放平移后位置依旧正确。
 
-音效是 Web Audio 振荡器加包络现场合成，默认静音，点击才播放，不依赖外部音频服务。公开内容只有四样：匿名昵称、那句话、城市片区、相对时间；精确坐标只参与一次距离计算，不写进记录，也不存轨迹。
+```css
+.is-offline .leaflet-tile-pane { opacity: 0; }
+.is-offline .leaflet-container {
+  background-image:
+    linear-gradient(rgba(159,205,218,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(159,205,218,.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-color: #07111f;
+}
+```
 
-## 局限
+## 三、定位不准：三段式判定
 
-纯前端无后端，换设备即丢数据；瓦片依赖外部服务；点位与物种是演示数据，不是真实分布。源码：https://github.com/changxuelee-gif/night-atlas
+球面距离本身不难，LBS 场景都用 Haversine：
+
+```js
+function distanceInMeters(a, b) {
+  const R = 6371000, rad = (d) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+```
+
+真正的问题是 `coords.accuracy` 被忽略。建议判定分三段：范围内直接通过；距离超阈值但精度可能造成误判时提示「请靠近后重试」；确定超出时给出还差多少米。
+
+```js
+const verdict = (() => {
+  const relaxed = distance - Math.min(accuracy, 100);
+  if (distance <= 300) return 'pass';
+  if (relaxed <= 300) return 'uncertain';
+  return 'out';
+})();
+```
+
+精度放宽量必须封顶（例如 100 米），否则定位漂移到几公里时会变成「到处都算到达」。
+
+## 四、数据丢失：写入失败要说出来
+
+```js
+function persist(state) {
+  try {
+    localStorage.setItem('demo-map:v1', JSON.stringify(state));
+    return true;
+  } catch (e) {
+    // 内存态兜底，并把失败暴露给 UI
+    window.__memoryState = state;
+    return false;
+  }
+}
+```
+
+写入失败要显式提示「本次数据仅在当前页面有效」，否则用户以为保存成功。读取侧用 `try/catch` 包住 `JSON.parse`，数据损坏时回到空状态。
+
+## 五、踩坑清单
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 降级后标记整体偏移 | 换了另一套底图或坐标系 | 保留原 map 实例，只隐藏瓦片层 |
+| 一次抖动就永久降级 | 阈值过低，无复位逻辑 | 计数阈值 + `tileload` 复位 |
+| 站在点位旁却提示超范围 | 忽略 `coords.accuracy` | 三段式判定 + 放宽量封顶 |
+| 刷新后数据消失 | 写入抛错未提示 | `try/catch` + 内存态 + 明确提示 |
+| 底图恢复后仍显示兜底 | 未移除状态类 | 在 `tileload` 中统一复位 |
+
+## 六、结论
+
+地图类页面的工程重点在异常路径。降级、精度、持久化三件事做完整，比视觉打磨更能决定可用性。以上代码可直接用于同类型页面。
